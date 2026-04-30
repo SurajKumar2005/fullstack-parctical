@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Student Record System</title>
+</head>
+
+<body>
+
+<h2>Add Student</h2>
+
+<input id="name" placeholder="Name">
+<input id="rollNumber" placeholder="Roll Number">
+<input id="branch" placeholder="Branch">
+<input id="marks" placeholder="Marks">
+
+<button onclick="addStudent()">Add Student</button>
+
+<h2>Student List</h2>
+
+<ul id="studentList"></ul>
+
+<script>
+
+// FETCH ALL STUDENTS
+async function fetchStudents() {
+
+    const res = await fetch("/api/students");
+    const students = await res.json();
+
+    const list = document.getElementById("studentList");
+
+    list.innerHTML = "";
+
+    students.forEach(student => {
+
+        list.innerHTML += `
+        <li>
+            ${student.name} | ${student.rollNumber} | ${student.branch} | ${student.marks}
+
+            <button onclick="updateMarks('${student._id}')">Update Marks</button>
+
+            <button onclick="deleteStudent('${student._id}')">Delete</button>
+        </li>
+        `;
+    });
+}
+
+
+// ADD STUDENT
+async function addStudent() {
+
+    const name = document.getElementById("name").value;
+    const rollNumber = document.getElementById("rollNumber").value;
+    const branch = document.getElementById("branch").value;
+    const marks = document.getElementById("marks").value;
+
+    await fetch("/api/students", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            name,
+            rollNumber,
+            branch,
+            marks
+        })
+    });
+
+    fetchStudents();
+}
+
+
+// UPDATE MARKS
+async function updateMarks(id) {
+
+    const newMarks = prompt("Enter new marks:");
+
+    if (!newMarks) return;
+
+    await fetch(`/api/students/${id}`, {
+
+        method: "PUT",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            marks: newMarks
+        })
+    });
+
+    fetchStudents();
+}
+
+
+// DELETE STUDENT
+async function deleteStudent(id) {
+
+    await fetch(`/api/students/${id}`, {
+
+        method: "DELETE"
+    });
+
+    fetchStudents();
+}
+
+
+// LOAD DATA ON PAGE START
+fetchStudents();
+
+</script>
+
+</body>
+</html>
